@@ -1,0 +1,250 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crypto Price Alerts</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">CB</div>
+      <div>
+        <div class="brand-title">Crypto Barometer</div>
+        <div class="brand-sub">Alerts, market intelligence, and forex rates</div>
+      </div>
+    </div>
+    <div class="top-search">
+      <input id="globalSearch" type="search" placeholder="Search instruments (e.g. BTC, ETH, SOL)" />
+      <button class="primary" type="button" id="globalSearchBtn">Search</button>
+    </div>
+    <div class="status" id="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span>Idle</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card span-12 hidden" id="marketDataCard">
+      <div class="card-header">
+        <h2>Market Data</h2>
+        <div class="header-actions">
+          <div class="pill" id="marketCount">0 coins</div>
+          <button class="icon-btn" type="button" id="closeMarketData" aria-label="Close market data">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="table-controls">
+        <button class="ghost" type="button" id="loadMore">Load More</button>
+      </div>
+      <div id="marketHint" class="empty">Search for an instrument to view market data.</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Coin</th>
+              <th>Price</th>
+              <th>Market Cap</th>
+              <th>Volume (24h)</th>
+              <th>Circulating Supply</th>
+              <th>Total Supply</th>
+              <th>Δ 1h</th>
+              <th>Δ 24h</th>
+              <th>Δ 7d</th>
+            </tr>
+          </thead>
+          <tbody id="marketTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card span-4">
+      <h1>Price Alerts</h1>
+      <p class="muted">Track your favorite coins and get notified when they cross a target price.</p>
+
+      <form id="alertForm" class="form-grid">
+        <label>
+          Coin
+          <select id="coinSelect" required></select>
+        </label>
+
+        <label>
+          Alert Type
+          <select id="alertType" required>
+            <option value="price">Price Level</option>
+            <option value="percent_change">Percentage Change</option>
+            <option value="volatility">Volatility</option>
+            <option value="market_cap">Market Cap</option>
+            <option value="volume_spike">Volume Spike</option>
+            <option value="support_resistance">Support / Resistance</option>
+          </select>
+        </label>
+
+        <label class="field" data-show="price percent_change market_cap">
+          Direction
+          <select id="direction" required>
+            <option value="above">Above</option>
+            <option value="below">Below</option>
+          </select>
+        </label>
+
+        <label class="field" data-show="price">
+          <span id="targetLabel">Target Price (USD)</span>
+          <input id="target" type="number" step="0.0001" min="0" placeholder="e.g. 65000" />
+        </label>
+
+        <label class="field" data-show="market_cap">
+          Market Cap Target (USD)
+          <input id="marketCapTarget" type="number" step="0.01" min="0" placeholder="e.g. 1000000000" />
+        </label>
+
+        <label class="field" data-show="percent_change">
+          Change Threshold (%)
+          <input id="changePercent" type="number" step="0.01" min="0" placeholder="e.g. 10" />
+        </label>
+
+        <label class="field" data-show="percent_change">
+          Change Window
+          <select id="changeWindow">
+            <option value="1h">1h</option>
+            <option value="24h" selected>24h</option>
+            <option value="7d">7d</option>
+          </select>
+        </label>
+
+        <label class="field" data-show="volatility">
+          Volatility Threshold (%)
+          <input id="volatilityPercent" type="number" step="0.01" min="0" placeholder="e.g. 12" />
+        </label>
+
+        <label class="field" data-show="volatility">
+          Volatility Window
+          <select id="volatilityWindow">
+            <option value="1h">1h</option>
+            <option value="24h" selected>24h</option>
+            <option value="7d">7d</option>
+          </select>
+        </label>
+
+        <label class="field" data-show="volume_spike">
+          Volume Spike (%)
+          <input id="volumeSpike" type="number" step="0.01" min="0" placeholder="e.g. 35" />
+        </label>
+
+        <label class="field" data-show="support_resistance">
+          Level Type
+          <select id="srType">
+            <option value="support">Support</option>
+            <option value="resistance">Resistance</option>
+          </select>
+        </label>
+
+        <label class="field" data-show="support_resistance">
+          Level Price (USD)
+          <input id="srLevel" type="number" step="0.0001" min="0" placeholder="e.g. 32000" />
+        </label>
+
+        <label>
+          Check Every
+          <select id="interval" required>
+            <option value="30">30s</option>
+            <option value="60" selected>60s</option>
+            <option value="120">2 min</option>
+            <option value="300">5 min</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button class="primary" type="submit">Add Alert</button>
+          <button class="ghost" type="button" id="demoBtn">Add Demo</button>
+        </div>
+      </form>
+      <div class="notify-row">
+        <button class="ghost" type="button" id="notifyToggleBtn">Notifications: Off</button>
+        <span class="muted tiny" id="notifyStatus">Notifications: off</span>
+      </div>
+    </section>
+
+    <section class="card span-8">
+      <div class="card-header">
+        <h2>Market Overview</h2>
+        <button class="ghost" type="button" id="refreshMarket">Refresh</button>
+      </div>
+      <div class="overview-grid">
+        <div>
+          <h3>Top Gainers (24h)</h3>
+          <div class="overview-list" id="topGainers"></div>
+        </div>
+        <div>
+          <h3>Top Losers (24h)</h3>
+          <div class="overview-list" id="topLosers"></div>
+        </div>
+        <div>
+          <h3>Most Traded (24h)</h3>
+          <div class="overview-list" id="mostTraded"></div>
+        </div>
+        <div>
+          <h3>Trending (Volatility)</h3>
+          <div class="overview-list" id="trending"></div>
+        </div>
+      </div>
+      <p class="muted tiny">Trending is based on highest 24h price volatility among loaded coins.</p>
+    </section>
+
+    <section class="card span-4">
+      <div class="card-header">
+        <h2>Forex Search</h2>
+        <div class="pill" id="fxStatus">Ready</div>
+      </div>
+      <p class="muted">Search any FX pair and get the latest mid-market rate.</p>
+      <div class="form-grid fx-grid">
+        <label>
+          Base Currency
+          <input id="fxBase" list="currencyList" placeholder="USD" />
+        </label>
+        <label>
+          Quote Currency
+          <input id="fxQuote" list="currencyList" placeholder="EUR" />
+        </label>
+        <div class="form-actions">
+          <button class="primary" type="button" id="fxBtn">Get Rate</button>
+        </div>
+      </div>
+      <datalist id="currencyList"></datalist>
+      <div id="fxResult" class="fx-result hidden"></div>
+    </section>
+
+    <section class="card span-4">
+      <div class="card-header">
+        <h2>Latest Prices</h2>
+        <div class="pill" id="lastUpdated">Not updated</div>
+      </div>
+      <div id="prices" class="prices"></div>
+    </section>
+
+    <section class="card span-12">
+      <div class="card-header">
+        <h2>Active Alerts</h2>
+        <div class="pill" id="alertsCount">0 alerts</div>
+      </div>
+
+      <div id="alertsList" class="alerts"></div>
+      <div id="emptyState" class="empty">
+        No alerts yet. Add one to start monitoring.
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
